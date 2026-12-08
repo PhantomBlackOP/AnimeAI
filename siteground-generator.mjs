@@ -16,6 +16,7 @@ const SERVICE_DID = 'did:web:animeai.trevorion.io';
 const EXISTING_FEED_URI = 'at://did:plc:c36xxd4j5cyfojgcfgwt7fd5/app.bsky.feed.generator/animeai';
 const FEED_FILE = new URL('./feed.json', import.meta.url);
 const INDEX_FILE = new URL('./index.html', import.meta.url);
+const FAVICON_FILE = new URL('./favicon.png', import.meta.url);
 const CLIENT_SCRIPT_FILE = new URL('./animeai-home.js', import.meta.url);
 const RESTRICTED_LABELS = new Set(['porn', 'sexual', 'nudity', 'graphic-media']);
 const URI_PATTERN = /^at:\/\/did:(?:plc|web):[^/]+\/app\.bsky\.feed\.post\/[A-Za-z0-9._~-]+$/;
@@ -125,12 +126,28 @@ async function handler(req, res) {
         'Cache-Control': 'public, max-age=60',
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
-        'Content-Security-Policy': "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; img-src https://cdn.bsky.app; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        'Content-Security-Policy': "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self' https://cdn.bsky.app; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
       });
       res.end(html);
     } catch (err) {
       console.error('AnimeAI index.html unavailable:', err);
       return json(res, 503, { error: 'Homepage temporarily unavailable' });
+    }
+    return;
+  }
+
+  if (url.pathname === '/favicon.png') {
+    try {
+      const icon = await readFile(FAVICON_FILE);
+      res.writeHead(200, {
+        'Content-Type': 'image/png',
+        'Cache-Control': 'public, max-age=3600',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(icon);
+    } catch (err) {
+      console.error('AnimeAI favicon unavailable:', err);
+      return json(res, 503, { error: 'Favicon temporarily unavailable' });
     }
     return;
   }
